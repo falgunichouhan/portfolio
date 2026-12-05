@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Falguni Chouhan — Personal Editorial Portfolio</title>
+
+  <!-- Google Fonts: Bebas Neue + Montserrat + Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            purewhite: '#FFFFFF',
+            softcanvas: '#F8FAFC',
+            navy: '#1E293B',
+            tangerine: '#FF5A1F',
+            tealpop: '#14B8A6',
+            hairline: '#E2E8F0',
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['Montserrat', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background-color: #FFFFFF;
+      color: #1E293B;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Kinetic Split-Curtain Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: all;
+      display: flex;
+      flex-direction: column;
+    }
+    .curtain-panel {
+      flex: 1;
+      width: 100%;
+      background-color: #1E293B;
+      position: relative;
+      overflow: hidden;
+    }
+    #preloader-hud {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+
+    /* Framer Dual-Text Vertical Roll Hover */
+    .roll-link {
+      position: relative;
+      display: inline-flex;
+      overflow: hidden;
+      line-height: 1.15;
+    }
+    .roll-link .roll-inner {
+      display: block;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .roll-link::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 0;
+      top: 100%;
+      width: 100%;
+      color: #FF5A1F;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .roll-link.teal-roll::after {
+      color: #14B8A6;
+    }
+    .roll-link:hover .roll-inner,
+    .roll-link:hover::after {
+      transform: translateY(-100%);
+    }
+
+    /* Masked Display Line Reveal */
+    .line-mask {
+      overflow: hidden;
+      display: block;
+    }
+
+    /* Rotating Editorial SVG Stamp */
+    .spin-slow {
+      animation: spinStamp 18s linear infinite;
+    }
+    @keyframes spinStamp {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Dual-Track Kinetic Marquees */
+    .marquee-track-left {
+      display: flex;
+      width: max-content;
+      animation: scrollLeft 24s linear infinite;
+    }
+    .marquee-track-right {
+      display: flex;
+      width: max-content;
+      animation: scrollRight 26s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track-left,
+    .marquee-wrapper:hover .marquee-track-right {
+      animation-play-state: paused;
+    }
+    @keyframes scrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes scrollRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Scroll-Lit Editorial Highlight Sweeps */
+    .highlight-sweep {
+      position: relative;
+      display: inline;
+      padding: 0 5px;
+      border-radius: 4px;
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+    }
+    .highlight-sweep.tangerine-sweep {
+      background-image: linear-gradient(120deg, rgba(255, 90, 31, 0.22) 0%, rgba(255, 90, 31, 0.28) 100%);
+    }
+    .highlight-sweep.teal-sweep {
+      background-image: linear-gradient(120deg, rgba(20, 184, 166, 0.22) 0%, rgba(20, 184, 166, 0.3) 100%);
+    }
+    .highlight-sweep.is-lit {
+      background-size: 100% 100%;
+    }
+
+    /* 3D Mouse Tilt Card Perspective */
+    .tilt-stage {
+      perspective: 1100px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    /* Architectural Blueprint Grid */
+    .blueprint-grid {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.055) 1px, transparent 1px);
+    }
+
+    /* Interactive Tool Card Spring Lift */
+    .tool-card {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-6px) rotate(-0.5deg);
+      box-shadow: 0 18px 34px -12px rgba(30, 41, 59, 0.16);
+    }
+  </style>
+</head>
+<body class="bg-purewhite text-navy selection:bg-tangerine selection:text-purewhite">
+
+  <!-- KINETIC SPLIT-CURTAIN PRELOADER -->
+  <div id="preloader" aria-hidden="true">
+    <div id="curtain-top" class="curtain-panel border-b border-purewhite/10"></div>
+    <div id="curtain-bottom" class="curtain-panel border-t border-purewhite/10"></div>
+    <div id="preloader-hud">
+      <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-tealpop mb-3">
+        <span class="w-2 h-2 rounded-full bg-tangerine animate-ping"></span>
+        <span>LOADING PORTFOLIO ARCHIVE</span>
+      </div>
+      <div class="font-display text-7xl sm:text-9xl tracking-wider leading-none flex items-baseline">
+        <span id="loader-count">00</span>
+        <span class="text-tangerine text-4xl sm:text-6xl ml-1">%</span>
+      </div>
+      <div class="w-48 sm:w-64 h-1 bg-purewhite/15 rounded-full overflow-hidden mt-5">
+        <div id="loader-bar" class="h-full w-0 bg-gradient-to-r from-tangerine to-tealpop"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING GLASS HEADER -->
+  <header class="sticky top-0 z-40 bg-purewhite/90 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-10 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Signature Monogram -->
+      <a href="#top" class="magnetic-target font-display text-3xl sm:text-4xl tracking-wider text-navy leading-none flex items-start">
+        <span>FALGUNI</span>
+        <span class="text-sm font-sans font-extrabold text-tangerine ml-0.5 mt-0.5">®</span>
+      </a>
+
+      <!-- Desktop Dual-Text Rolling Links -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8 text-xs font-bold tracking-[0.16em] uppercase">
+        <a href="#about" class="magnetic-target roll-link" data-label="ABOUT ME">
+          <span class="roll-inner">ABOUT ME</span>
+        </a>
+        <a href="#experience" class="magnetic-target roll-link teal-roll" data-label="EXPERIENCE">
+          <span class="roll-inner">EXPERIENCE</span>
+        </a>
+        <a href="#tools" class="magnetic-target roll-link" data-label="TOOLS">
+          <span class="roll-inner">TOOLS</span>
+        </a>
+        <a href="#qualifications" class="magnetic-target roll-link teal-roll" data-label="QUALIFICATIONS">
+          <span class="roll-inner">QUALIFICATIONS</span>
+        </a>
+      </nav>
+
+      <!-- Instagram Handle Pill -->
+      <a
+        href="https://instagram.com/_falguni"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="magnetic-target group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-navy text-purewhite text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 hover:bg-tangerine hover:scale-105 shadow-sm"
+      >
+        <span class="w-2 h-2 rounded-full bg-tealpop group-hover:bg-purewhite transition-colors"></span>
+        <span>@_FALGUNI ↗</span>
+      </a>
+    </div>
+
+    <!-- Mobile Quick-Jump Strip -->
+    <nav aria-label="Mobile Navigation" class="md:hidden flex items-center justify-between px-5 py-2.5 border-t border-hairline bg-softcanvas text-[11px] font-bold uppercase tracking-widest overflow-x-auto gap-5">
+      <a href="#about" class="whitespace-nowrap hover:text-tangerine">01 // About</a>
+      <a href="#experience" class="whitespace-nowrap hover:text-tangerine">02 // Experience</a>
+      <a href="#tools" class="whitespace-nowrap hover:text-tangerine">03 // Tools</a>
+      <a href="#qualifications" class="whitespace-nowrap hover:text-tangerine">04 // Credentials</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- MONUMENTAL LAYERED HERO STAGE -->
+    <section class="relative max-w-[1400px] mx-auto px-5 sm:px-10 pt-8 sm:pt-12 pb-16 sm:pb-24">
+      <!-- Top Status & Edition Row -->
+      <div class="hero-stagger flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-hairline">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-softcanvas border border-navy/10 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-navy">
+          <span class="w-2.5 h-2.5 rounded-full bg-tealpop animate-pulse"></span>
+          <span>WORKING REMOTELY</span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-navy/65">
+          <span>FALGUNI CHOUHAN</span>
+          <span class="text-tangerine">//</span>
+          <span>2026</span>
+        </div>
+      </div>
+
+      <!-- Giant Stacked Bebas Neue Typography + Interactive Floating Stickers -->
+      <div class="relative pt-8 sm:pt-12 pb-10">
+        <!-- Floating Interactive Sticker Pill -->
+        <div class="hero-sticker hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tangerine text-purewhite text-xs font-extrabold uppercase tracking-[0.16em] shadow-lg -rotate-6 absolute right-12 top-6 z-20 cursor-pointer hover:scale-110 transition-transform">
+          <span>✦</span>
+          <span>CLARITY OVER NOISE</span>
+        </div>
+
+        <h1 class="font-display text-[4.5rem] sm:text-[7.8rem] lg:text-[10.8rem] xl:text-[12.2rem] leading-[0.86] tracking-tight uppercase text-navy select-none">
+          <span class="line-mask">
+            <span class="hero-headline block">FALGUNI <span class="text-tangerine">CHOUHAN</span></span>
+          </span>
+        </h1>
+        <p class="hero-stagger font-serif italic text-base sm:text-lg text-navy/75 mt-4 max-w-xl">
+          Crafting thoughtful brand narratives, search-driven content, and digital strategy.
+        </p>
+      </div>
+
+      <!-- Asymmetric Interactive 3D-Tilt Collage Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch pt-2">
+        <!-- Left 5 Columns: Concise Byline, Action Pills & Rotating Stamp -->
+        <div class="hero-stagger lg:col-span-5 flex flex-col justify-between gap-8">
+          <div class="space-y-4">
+            <div class="inline-block px-3.5 py-1.5 rounded-md bg-navy text-purewhite text-[11px] font-bold uppercase tracking-[0.18em]">
+              SOCIAL MEDIA STRATEGIST · CONTENT WRITER · VISUAL STORYTELLER · SEO &amp; META ADS
+            </div>
+
+            <p class="font-serif text-xl sm:text-2xl text-navy leading-relaxed">
+              Where <span class="italic text-tangerine font-semibold">storytelling</span> meets
+              <span class="italic text-tealpop font-semibold">search</span> &amp; paid performance.
+            </p>
+          </div>
+
+          <!-- Interactive Action Pills + Rotating SVG Stamp -->
+          <div class="flex items-center justify-between gap-4 pt-4 border-t border-hairline">
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="#experience"
+                class="magnetic-target inline-flex items-center gap-2 px-5 py-3 rounded-full bg-tangerine text-purewhite text-xs font-extrabold uppercase tracking-[0.16em] shadow-md hover:bg-navy transition-colors"
+              >
+                <span>WORK</span>
+                <span>↓</span>
+              </a>
+              <a
+                href="https://instagram.com/_falguni"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="magnetic-target inline-flex items-center gap-2 px-5 py-3 rounded-full bg-softcanvas border border-navy/15 text-navy text-xs font-extrabold uppercase tracking-[0.16em] hover:border-tealpop hover:text-tealpop transition-colors"
+              >
+                <span>@_FALGUNI ↗</span>
+              </a>
+            </div>
+
+            <!-- Custom Rotating Editorial SVG Stamp -->
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 flex items-center justify-center" aria-hidden="true">
+              <svg class="spin-slow w-full h-full text-navy" viewBox="0 0 120 120">
+                <defs>
+                  <path id="stampCircle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                </defs>
+                <text font-size="10.2" font-weight="800" letter-spacing="2.6" fill="currentColor">
+                  <textPath href="#stampCircle">
+                    WORKING REMOTELY • STRATEGY &amp; STORY •
+                  </textPath>
+                </text>
+              </svg>
+              <span class="absolute w-3 h-3 rounded-full bg-tangerine"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 7 Columns: Interactive 3D-Tilting Visual Collage Board -->
+        <div class="hero-stagger lg:col-span-7 tilt-stage">
+          <div id="hero-tilt-board" class="tilt-card rounded-3xl border-2 border-navy bg-softcanvas blueprint-grid p-5 sm:p-8 shadow-xl relative overflow-hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch">
+              <!-- Card A: Deep Navy Editorial Pull-Quote -->
+              <div class="sm:col-span-7 rounded-2xl bg-navy text-purewhite p-6 sm:p-7 flex flex-col justify-between min-h-[220px] relative overflow-hidden">
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealpop z-10">
+                  MINDSET
+                </span>
+
+                <blockquote class="font-serif italic text-2xl sm:text-3xl leading-snug text-purewhite my-4 z-10">
+                  “Clarity over noise.”
+                </blockquote>
+
+                <div class="flex items-center justify-between pt-4 border-t border-purewhite/15 text-[11px] font-bold uppercase tracking-widest text-purewhite/75 z-10">
+                  <span>2.5+ Years</span>
+                  <span class="text-tangerine">MBA Marketing</span>
+                </div>
+
+                <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-tangerine/20 blur-xl"></div>
+              </div>
+
+              <!-- Card B & C: Tangerine & Teal Art-Directed Discipline Cards -->
+              <div class="sm:col-span-5 flex flex-col gap-5">
+                <div class="rounded-2xl bg-tangerine text-purewhite p-5 flex-1 flex flex-col justify-between relative overflow-hidden">
+                  <span class="text-[10px] font-extrabold uppercase tracking-[0.2em]">FOCUS</span>
+                  <div class="font-display text-4xl sm:text-[2.75rem] leading-[0.92] tracking-wide uppercase mt-3">
+                    SOCIAL.<br />WRITING.<br />SEO &amp; ADS.
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-tealpop text-navy p-5 flex items-center justify-between shadow-sm">
+                  <span class="font-display text-2xl sm:text-3xl tracking-wide uppercase">WORKING REMOTELY</span>
+                  <span class="w-9 h-9 rounded-full bg-navy text-purewhite flex items-center justify-center font-bold text-sm">
+                    ↗
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CROSSED DUAL-TRACK ANGLED KINETIC MARQUEES -->
+    <section aria-label="Kinetic Disciplines Ticker" class="relative py-8 sm:py-12 overflow-hidden select-none">
+      <!-- Track 1: Deep Navy Tilted Ribbon -->
+      <div class="marquee-wrapper bg-navy text-purewhite py-4 -rotate-1 scale-105 shadow-md border-y border-purewhite/10">
+        <div class="marquee-track-left font-display text-2xl sm:text-4xl tracking-wider uppercase items-center gap-8 pr-8">
+          <span>SOCIAL MEDIA STRATEGIST</span>
+          <span class="text-tangerine">✦</span>
+          <span>CONTENT WRITER</span>
+          <span class="text-tealpop">✦</span>
+          <span>VISUAL STORYTELLER</span>
+          <span class="text-tangerine">✦</span>
+          <span>SEO &amp; META ADS</span>
+          <span class="text-tealpop">✦</span>
+          <span>SOCIAL MEDIA STRATEGIST</span>
+          <span class="text-tangerine">✦</span>
+          <span>CONTENT WRITER</span>
+          <span class="text-tealpop">✦</span>
+          <span>VISUAL STORYTELLER</span>
+          <span class="text-tangerine">✦</span>
+          <span>SEO &amp; META ADS</span>
+          <span class="text-tealpop">✦</span>
+        </div>
+      </div>
+
+      <!-- Track 2: Punchy Tangerine Counter-Tilted Ribbon -->
+      <div class="marquee-wrapper bg-tangerine text-purewhite py-3.5 rotate-1 scale-105 -mt-2 shadow-lg">
+        <div class="marquee-track-right font-display text-xl sm:text-3xl tracking-widest uppercase items-center gap-8 pr-8">
+          <span>CLARITY OVER NOISE</span>
+          <span class="text-navy">//</span>
+          <span>SEARCH-DRIVEN COPY</span>
+          <span class="text-navy">//</span>
+          <span>META ADS ARCHITECTURE</span>
+          <span class="text-navy">//</span>
+          <span>CREATIVE DIRECTION</span>
+          <span class="text-navy">//</span>
+          <span>CLARITY OVER NOISE</span>
+          <span class="text-navy">//</span>
+          <span>SEARCH-DRIVEN COPY</span>
+          <span class="text-navy">//</span>
+          <span>META ADS ARCHITECTURE</span>
+          <span class="text-navy">//</span>
+          <span>CREATIVE DIRECTION</span>
+          <span class="text-navy">//</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: ABOUT ME (SCROLL-LIT EDITORIAL NARRATIVE) -->
+    <section id="about" class="max-w-[1400px] mx-auto px-5 sm:px-10 py-20 sm:py-32 scroll-mt-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <!-- Left Column: Monumental Header & Kinetic Sticker Stack -->
+        <div class="lg:col-span-4 space-y-6">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tangerine/12 text-tangerine text-xs font-extrabold uppercase tracking-[0.2em]">
+            01 // ABOUT ME
+          </span>
+          <h2 class="font-display text-6xl sm:text-7xl uppercase tracking-tight text-navy leading-[0.9]">
+            THE MIND<br />BEHIND THE<br /><span class="text-tangerine">STRATEGY.</span>
+          </h2>
+
+          <!-- Interactive Kinetic Sticker Badges -->
+          <div class="flex flex-wrap gap-2.5 pt-2">
+            <span class="px-3.5 py-1.5 rounded-full bg-navy text-purewhite text-xs font-bold uppercase tracking-wider -rotate-2 hover:rotate-0 transition-transform">
+              Storytelling
+            </span>
+            <span class="px-3.5 py-1.5 rounded-full bg-tealpop text-navy text-xs font-extrabold uppercase tracking-wider rotate-2 hover:rotate-0 transition-transform">
+              Search Intent
+            </span>
+            <span class="px-3.5 py-1.5 rounded-full bg-tangerine text-purewhite text-xs font-extrabold uppercase tracking-wider -rotate-1 hover:rotate-0 transition-transform">
+              Paid Performance
+            </span>
+            <span class="px-3.5 py-1.5 rounded-full bg-softcanvas border border-navy/20 text-navy text-xs font-bold uppercase tracking-wider rotate-1 hover:rotate-0 transition-transform">
+              Visual Direction
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Expressive Lora Bio with Scroll-Triggered Highlight Sweeps -->
+        <div class="lg:col-span-8 space-y-8 font-serif text-xl sm:text-[1.65rem] leading-[1.8] text-navy">
+          <p class="about-reveal">
+            I’m Falguni—a strategist, writer, and visual thinker working at the intersection of
+            <span class="highlight-sweep tangerine-sweep font-semibold">storytelling, search, and paid performance</span>.
+            Over the past two and a half years, I’ve focused on understanding what makes people pause, engage, and build genuine trust with a brand.
+          </p>
+
+          <p class="about-reveal">
+            Whether I’m architecting a content ecosystem for an education platform, building Meta ad campaigns from the ground up, writing search-driven copy, or shaping visual direction, I approach every project with one filter:
+            <span class="highlight-sweep teal-sweep italic font-bold">clarity over noise</span>.
+            Currently pursuing my
+            <span class="highlight-sweep tangerine-sweep font-semibold">MBA in Marketing</span>,
+            keeping every creative instinct grounded in consumer psychology.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: FULL-BLEED DEEP NAVY INTERACTIVE EXPERIENCE SHOWCASE -->
+    <section id="experience" class="bg-navy text-purewhite py-20 sm:py-32 px-5 sm:px-10 scroll-mt-16 overflow-hidden">
+      <div class="max-w-[1400px] mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-purewhite/15">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tealpop/20 text-tealpop text-xs font-extrabold uppercase tracking-[0.22em]">
+              02 // EXPERIENCE &amp; WHO I’VE WORKED WITH
+            </span>
+            <h2 class="font-display text-6xl sm:text-8xl uppercase tracking-tight leading-[0.9]">
+              SELECTED <span class="text-tangerine">CHAPTERS.</span>
+            </h2>
+          </div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-purewhite/65">
+            Select a chapter to inspect the interactive visual board
+          </p>
+        </div>
+
+        <!-- Interactive Split Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-10 items-stretch">
+          <!-- Left 5 Columns: Numbered Interactive Selector -->
+          <div class="lg:col-span-5 flex flex-col justify-between divide-y divide-purewhite/15 border-b lg:border-b-0 border-purewhite/15">
+            <!-- Chapter 01: MU20 -->
+            <button
+              type="button"
+              data-chapter="0"
+              class="chapter-btn is-active text-left py-7 sm:py-8 group focus:outline-none transition-all"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-baseline gap-4">
+                  <span class="chap-num font-display text-3xl sm:text-4xl text-tangerine">01</span>
+                  <div>
+                    <h3 class="chap-title font-display text-4xl sm:text-6xl tracking-wide uppercase text-purewhite group-hover:text-tangerine transition-colors">
+                      MU20
+                    </h3>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-tealpop mt-1">
+                      @mu20.world · Education Sector
+                    </p>
+                  </div>
+                </div>
+                <span class="chap-badge w-10 h-10 rounded-full bg-tangerine text-purewhite flex items-center justify-center font-bold transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </button>
+
+            <!-- Chapter 02: APEX MEDIA -->
+            <button
+              type="button"
+              data-chapter="1"
+              class="chapter-btn text-left py-7 sm:py-8 group focus:outline-none transition-all"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-baseline gap-4">
+                  <span class="chap-num font-display text-3xl sm:text-4xl text-purewhite/40">02</span>
+                  <div>
+                    <h3 class="chap-title font-display text-4xl sm:text-6xl tracking-wide uppercase text-purewhite/55 group-hover:text-tealpop transition-colors">
+                      APEX MEDIA
+                    </h3>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-purewhite/50 mt-1">
+                      @apex_mediaofficial · Home Improvement &amp; Remodeling
+                    </p>
+                  </div>
+                </div>
+                <span class="chap-badge w-10 h-10 rounded-full border border-purewhite/25 text-purewhite/50 flex items-center justify-center font-bold transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </button>
+
+            <!-- Chapter 03: MIRAVA INDIA -->
+            <button
+              type="button"
+              data-chapter="2"
+              class="chapter-btn text-left py-7 sm:py-8 group focus:outline-none transition-all"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-baseline gap-4">
+                  <span class="chap-num font-display text-3xl sm:text-4xl text-purewhite/40">03</span>
+                  <div>
+                    <h3 class="chap-title font-display text-4xl sm:text-6xl tracking-wide uppercase text-purewhite/55 group-hover:text-tangerine transition-colors">
+                      MIRAVA INDIA
+                    </h3>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-purewhite/50 mt-1">
+                      @mirava.india · Events &amp; Creative Agency
+                    </p>
+                  </div>
+                </div>
+                <span class="chap-badge w-10 h-10 rounded-full border border-purewhite/25 text-purewhite/50 flex items-center justify-center font-bold transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Right 7 Columns: 3D-Tilting Art-Directed Visual Board & Story -->
+          <div class="lg:col-span-7 tilt-stage">
+            <div id="chapter-tilt-card" class="tilt-card rounded-3xl bg-purewhite text-navy p-6 sm:p-10 h-full flex flex-col justify-between gap-8 shadow-2xl">
+              <!-- Dynamic Art-Directed Visual Mockup -->
+              <div id="chapter-visual" class="rounded-2xl overflow-hidden"></div>
+
+              <!-- Dynamic Role Narrative -->
+              <div id="chapter-story" class="space-y-4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: KINETIC "TOOLS I USE & KNOW" MATRIX -->
+    <section id="tools" class="max-w-[1400px] mx-auto px-5 sm:px-10 py-20 sm:py-32 border-b border-hairline scroll-mt-16">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-hairline">
+        <div class="space-y-3">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tealpop/15 text-tealpop text-xs font-extrabold uppercase tracking-[0.22em]">
+            03 // TOOLS I USE &amp; KNOW
+          </span>
+          <h2 class="font-display text-6xl sm:text-8xl uppercase tracking-tight text-navy leading-[0.9]">
+            DAILY <span class="text-tealpop">STACK.</span>
+          </h2>
+        </div>
+
+        <!-- Interactive Category Filter Tabs -->
+        <div id="tool-filter-bar" class="flex flex-wrap gap-2.5" role="group" aria-label="Filter tools by category">
+          <button
+            type="button"
+            data-filter="all"
+            class="filter-pill is-selected magnetic-target px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] bg-navy text-purewhite shadow-sm transition-all"
+          >
+            ALL TOOLS (11)
+          </button>
+          <button
+            type="button"
+            data-filter="ads"
+            class="filter-pill magnetic-target px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] bg-softcanvas border border-navy/15 text-navy hover:border-tangerine hover:text-tangerine transition-all"
+          >
+            ADVERTISING &amp; ANALYTICS
+          </button>
+          <button
+            type="button"
+            data-filter="seo"
+            class="filter-pill magnetic-target px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] bg-softcanvas border border-navy/15 text-navy hover:border-tealpop hover:text-tealpop transition-all"
+          >
+            SEO &amp; RESEARCH
+          </button>
+          <button
+            type="button"
+            data-filter="design"
+            class="filter-pill magnetic-target px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] bg-softcanvas border border-navy/15 text-navy hover:border-tangerine hover:text-tangerine transition-all"
+          >
+            DESIGN &amp; VISUALS
+          </button>
+          <button
+            type="button"
+            data-filter="ops"
+            class="filter-pill magnetic-target px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] bg-softcanvas border border-navy/15 text-navy hover:border-tealpop hover:text-tealpop transition-all"
+          >
+            CONTENT &amp; OPS
+          </button>
+        </div>
+      </div>
+
+      <!-- Kinetic Tool Cards Grid -->
+      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-10">
+        <!-- Advertising & Analytics (3) -->
+        <div data-cat="ads" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tangerine">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tangerine/12 text-tangerine text-[10px] font-extrabold uppercase tracking-widest">
+              ADS &amp; ANALYTICS
+            </span>
+            <span class="font-display text-2xl text-navy/30">01</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Meta Ads Manager</h3>
+        </div>
+
+        <div data-cat="ads" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tangerine">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tangerine/12 text-tangerine text-[10px] font-extrabold uppercase tracking-widest">
+              ADS &amp; ANALYTICS
+            </span>
+            <span class="font-display text-2xl text-navy/30">02</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Google Analytics</h3>
+        </div>
+
+        <div data-cat="ads" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tangerine">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tangerine/12 text-tangerine text-[10px] font-extrabold uppercase tracking-widest">
+              ADS &amp; ANALYTICS
+            </span>
+            <span class="font-display text-2xl text-navy/30">03</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Google Search Console</h3>
+        </div>
+
+        <!-- SEO & Research (3) -->
+        <div data-cat="seo" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              SEO &amp; RESEARCH
+            </span>
+            <span class="font-display text-2xl text-navy/30">04</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Keyword &amp; Search Intent Research Tools</h3>
+        </div>
+
+        <div data-cat="seo" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              SEO &amp; RESEARCH
+            </span>
+            <span class="font-display text-2xl text-navy/30">05</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">NotebookLM</h3>
+        </div>
+
+        <div data-cat="seo" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              SEO &amp; RESEARCH
+            </span>
+            <span class="font-display text-2xl text-navy/30">06</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Google Trends</h3>
+        </div>
+
+        <!-- Design & Visuals (2) -->
+        <div data-cat="design" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tangerine">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tangerine/12 text-tangerine text-[10px] font-extrabold uppercase tracking-widest">
+              DESIGN &amp; VISUALS
+            </span>
+            <span class="font-display text-2xl text-navy/30">07</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Canva</h3>
+        </div>
+
+        <div data-cat="design" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tangerine">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tangerine/12 text-tangerine text-[10px] font-extrabold uppercase tracking-widest">
+              DESIGN &amp; VISUALS
+            </span>
+            <span class="font-display text-2xl text-navy/30">08</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Figma</h3>
+        </div>
+
+        <!-- Content, Strategy & Operations (3) -->
+        <div data-cat="ops" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              CONTENT &amp; OPS
+            </span>
+            <span class="font-display text-2xl text-navy/30">09</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Google Sheets</h3>
+        </div>
+
+        <div data-cat="ops" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              CONTENT &amp; OPS
+            </span>
+            <span class="font-display text-2xl text-navy/30">10</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Notion</h3>
+        </div>
+
+        <div data-cat="ops" class="tool-card rounded-2xl border-2 border-navy/12 bg-purewhite p-6 flex flex-col justify-between min-h-[175px] hover:border-tealpop">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-tealpop/15 text-tealpop text-[10px] font-extrabold uppercase tracking-widest">
+              CONTENT &amp; OPS
+            </span>
+            <span class="font-display text-2xl text-navy/30">11</span>
+          </div>
+          <h3 class="font-display text-3xl uppercase tracking-wide text-navy mt-6">Meta Business Suite</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: BOLD QUALIFICATIONS STRIP -->
+    <section id="qualifications" class="max-w-[1400px] mx-auto px-5 sm:px-10 py-20 sm:py-32 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12">
+        <div class="space-y-3">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tangerine/12 text-tangerine text-xs font-extrabold uppercase tracking-[0.22em]">
+            04 // QUALIFICATIONS
+          </span>
+          <h2 class="font-display text-6xl sm:text-8xl uppercase tracking-tight text-navy leading-[0.9]">
+            ACADEMIC <span class="text-tangerine">GROUNDING.</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Qualification 01 -->
+        <div class="qual-card rounded-3xl border-2 border-navy bg-softcanvas p-8 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden group hover:bg-navy hover:text-purewhite transition-colors duration-300">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-4xl text-tangerine">01 // DEGREE</span>
+            <span class="px-4 py-1.5 rounded-full bg-tangerine text-purewhite text-xs font-extrabold uppercase tracking-wider">
+              Currently Pursuing
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display text-4xl sm:text-5xl uppercase tracking-wide leading-tight">
+              Master of Business Administration (MBA) in Marketing
+            </h3>
+            <p class="font-serif italic text-lg opacity-80 mt-3">
+              Consumer psychology, brand strategy, and marketing management.
+            </p>
+          </div>
+        </div>
+
+        <!-- Qualification 02 -->
+        <div class="qual-card rounded-3xl border-2 border-navy bg-softcanvas p-8 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden group hover:bg-navy hover:text-purewhite transition-colors duration-300">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-4xl text-tealpop">02 // CERTIFICATION</span>
+            <span class="px-4 py-1.5 rounded-full bg-tealpop text-navy text-xs font-extrabold uppercase tracking-wider">
+              upGrad | MICA
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display text-4xl sm:text-5xl uppercase tracking-wide leading-tight">
+              Advanced Certificate in Digital Marketing &amp; Brand Communication
+            </h3>
+            <p class="font-serif italic text-lg opacity-80 mt-3">
+              Integrated digital communication, storytelling, and brand positioning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- OVERSIZED FALGUNI® SIGNATURE FOOTER -->
+  <footer id="contact" class="bg-navy text-purewhite pt-20 sm:pt-28 pb-10 px-5 sm:px-10 overflow-hidden">
+    <div class="max-w-[1400px] mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-16 border-b border-purewhite/15">
+        <!-- Personal Sign-Off -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-purewhite/10 text-xs font-bold uppercase tracking-[0.2em] text-tealpop">
+            <span class="w-2 h-2 rounded-full bg-tealpop animate-pulse"></span>
+            <span>WORKING REMOTELY</span>
+          </div>
+          <h3 class="font-serif italic text-3xl sm:text-4xl text-purewhite leading-snug max-w-md">
+            Always glad to connect over thoughtful stories, brand strategy, and creative direction.
+          </h3>
+        </div>
+
+        <!-- Direct Personal Links (Dual-Text Roll) -->
+        <div class="lg:col-span-6 flex flex-col sm:flex-row lg:justify-end gap-10 sm:gap-16">
+          <div class="space-y-3">
+            <span class="block text-[11px] font-bold uppercase tracking-[0.22em] text-purewhite/50">PERSONAL</span>
+            <ul class="space-y-2.5 font-display text-3xl sm:text-4xl tracking-wider uppercase">
+              <li>
+                <a href="https://instagram.com/_falguni" target="_blank" rel="noopener noreferrer" class="magnetic-target roll-link" data-label="@_FALGUNI ↗">
+                  <span class="roll-inner">@_FALGUNI ↗</span>
+                </a>
+              </li>
+              <li>
+                <span class="text-tealpop text-2xl sm:text-3xl tracking-widest">WORKING REMOTELY</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            <span class="block text-[11px] font-bold uppercase tracking-[0.22em] text-purewhite/50">CHAPTERS</span>
+            <ul class="space-y-2.5 font-display text-3xl sm:text-4xl tracking-wider uppercase">
+              <li>
+                <a href="https://www.instagram.com/mu20.world/" target="_blank" rel="noopener noreferrer" class="magnetic-target roll-link" data-label="@MU20.WORLD">
+                  <span class="roll-inner">@MU20.WORLD</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/apex_mediaofficial/" target="_blank" rel="noopener noreferrer" class="magnetic-target roll-link teal-roll" data-label="@APEX_MEDIAOFFICIAL">
+                  <span class="roll-inner">@APEX_MEDIAOFFICIAL</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/mirava.india/" target="_blank" rel="noopener noreferrer" class="magnetic-target roll-link" data-label="@MIRAVA.INDIA">
+                  <span class="roll-inner">@MIRAVA.INDIA</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Massive Full-Width Signature Wordmark -->
+      <div class="pt-10 sm:pt-14 pb-6 overflow-hidden">
+        <div id="footer-wordmark" class="font-display text-[5.4rem] sm:text-[11rem] lg:text-[15.5rem] xl:text-[18rem] leading-[0.82] tracking-tight uppercase text-purewhite select-none flex items-start">
+          <span>FALGUNI</span>
+          <span class="text-2xl sm:text-5xl lg:text-6xl font-sans font-extrabold text-tangerine ml-1 sm:ml-3 mt-2 sm:mt-4">®</span>
+        </div>
+      </div>
+
+      <!-- Bottom Archive Bar -->
+      <div class="pt-6 border-t border-purewhite/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-purewhite/60">
+        <span>WORKING REMOTELY · © 2026 FALGUNI CHOUHAN</span>
+        <span>SOCIAL MEDIA · CONTENT · SEO · META ADS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE & GSAP MOTION ENGINE -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Experience Chapters Data & Custom Art-Directed Visual Boards
+      const chapters = [
+        {
+          name: 'MU20',
+          handle: '@mu20.world',
+          role: 'Social Media Manager, Strategist & Content Writer',
+          sector: 'Education Sector',
+          story:
+            'Leading social media strategy, content writing, and campaign rollouts—including app launch content timelines, video editing workflows, and visual design concepts such as staircase riser installations for the MU20 Knowledge Festival at Flame University.',
+          tags: ['App Launch Content Timelines', 'Video Editing Workflows', 'Flame University Staircase Riser Installations'],
+          visualHTML: `
+            <div class="w-full min-h-[260px] bg-navy text-purewhite p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.2em] text-tealpop z-10">
+                <span>01 // EDUCATION ECOSYSTEM</span>
+                <span>@MU20.WORLD</span>
+              </div>
+              <div class="my-6 space-y-2 z-10 max-w-lg">
+                <div class="bg-tangerine text-purewhite px-4 py-1.5 font-display text-2xl sm:text-3xl tracking-wider uppercase w-4/5 shadow-md">
+                  MU20 KNOWLEDGE FESTIVAL
+                </div>
+                <div class="bg-purewhite text-navy px-4 py-1.5 font-display text-2xl sm:text-3xl tracking-wider uppercase w-11/12 ml-4 shadow-md">
+                  FLAME UNIVERSITY · STAIRCASE RISERS
+                </div>
+                <div class="bg-tealpop text-navy px-4 py-1.5 font-display text-2xl sm:text-3xl tracking-wider uppercase w-full ml-8 shadow-md">
+                  APP LAUNCH &amp; VIDEO WORKFLOWS
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-purewhite/70 z-10">
+                <span>Strategy · Copy · Experiential Visuals</span>
+                <span class="text-tangerine">CHAPTER 01</span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          name: 'APEX MEDIA',
+          handle: '@apex_mediaofficial',
+          role: 'Founder & Meta Ads Strategist',
+          sector: 'Home Improvement & Remodeling',
+          story:
+            'Built and managed performance Meta Ads and lead generation campaigns for international home improvement and woodworking businesses, including TJ Singh Construction (Brampton, Canada), Healthy Home Corp (Brampton, Canada), and Mandala Woodworking (Hamilton, Canada).',
+          tags: ['TJ Singh Construction (Brampton, Canada)', 'Healthy Home Corp (Brampton, Canada)', 'Mandala Woodworking (Hamilton, Canada)'],
+          visualHTML: `
+            <div class="w-full min-h-[260px] bg-tealpop text-navy p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.2em] text-navy z-10">
+                <span>02 // META ADS &amp; LEAD ARCHITECTURE</span>
+                <span>@APEX_MEDIAOFFICIAL</span>
+              </div>
+              <div class="my-6 grid grid-cols-1 sm:grid-cols-3 gap-3 z-10">
+                <div class="rounded-xl bg-purewhite p-4 border-2 border-navy shadow-sm">
+                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-tangerine block mb-1">BRAMPTON, CANADA</span>
+                  <p class="font-display text-2xl uppercase tracking-wide text-navy leading-tight">TJ SINGH CONSTRUCTION</p>
+                </div>
+                <div class="rounded-xl bg-navy text-purewhite p-4 shadow-md">
+                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-tealpop block mb-1">BRAMPTON, CANADA</span>
+                  <p class="font-display text-2xl uppercase tracking-wide leading-tight">HEALTHY HOME CORP</p>
+                </div>
+                <div class="rounded-xl bg-purewhite p-4 border-2 border-navy shadow-sm">
+                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-tangerine block mb-1">HAMILTON, CANADA</span>
+                  <p class="font-display text-2xl uppercase tracking-wide text-navy leading-tight">MANDALA WOODWORKING</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-widest text-navy/85 z-10">
+                <span>Performance Meta Ads · Local Targeting</span>
+                <span>CHAPTER 02</span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          name: 'MIRAVA INDIA',
+          handle: '@mirava.india',
+          role: 'Strategy & Creative Direction',
+          sector: 'Events & Creative Agency',
+          story:
+            'Provided brand strategy and creative direction for Mirava, a creative agency that streamlines end-to-end functions and events (such as weddings and fests) by acting as the bridge connecting clients with photographers, event management companies, and execution partners.',
+          tags: ['Brand Strategy', 'Creative Direction', 'Weddings &amp; Fests Ecosystem'],
+          visualHTML: `
+            <div class="w-full min-h-[260px] bg-tangerine text-purewhite p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.2em] text-purewhite z-10">
+                <span>03 // STRATEGY &amp; CREATIVE DIRECTION</span>
+                <span>@MIRAVA.INDIA</span>
+              </div>
+              <div class="my-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center z-10">
+                <div class="sm:col-span-8">
+                  <p class="font-serif italic text-2xl sm:text-3xl text-purewhite leading-snug">
+                    Bridging clients with photographers &amp; event management partners for seamless weddings and fests.
+                  </p>
+                </div>
+                <div class="sm:col-span-4 rounded-2xl bg-navy text-purewhite p-4 text-center shadow-lg">
+                  <span class="block text-[10px] font-bold uppercase tracking-widest text-tealpop">ROLE SCOPE</span>
+                  <span class="font-display text-2xl sm:text-3xl tracking-wide uppercase block mt-1">STRATEGY &amp; DIRECTION</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-widest text-purewhite/90 z-10">
+                <span>Brand Positioning · Visual Storytelling</span>
+                <span>CHAPTER 03</span>
+              </div>
+            </div>
+          `,
+        },
+      ];
+
+      const chapterBtns = document.querySelectorAll('.chapter-btn');
+      const chapterVisual = document.getElementById('chapter-visual');
+      const chapterStory = document.getElementById('chapter-story');
+
+      function renderChapter(idx, animate) {
+        const item = chapters[idx];
+        if (!item || !chapterVisual || !chapterStory) return;
+
+        chapterBtns.forEach((btn, i) => {
+          const num = btn.querySelector('.chap-num');
+          const title = btn.querySelector('.chap-title');
+          const badge = btn.querySelector('.chap-badge');
+          if (i === idx) {
+            btn.classList.add('is-active');
+            if (num) {
+              num.classList.remove('text-purewhite/40');
+              num.classList.add('text-tangerine');
+            }
+            if (title) {
+              title.classList.remove('text-purewhite/55');
+              title.classList.add('text-purewhite');
+            }
+            if (badge) {
+              badge.classList.remove('border', 'border-purewhite/25', 'text-purewhite/50');
+              badge.classList.add('bg-tangerine', 'text-purewhite');
+            }
+          } else {
+            btn.classList.remove('is-active');
+            if (num) {
+              num.classList.add('text-purewhite/40');
+              num.classList.remove('text-tangerine');
+            }
+            if (title) {
+              title.classList.add('text-purewhite/55');
+              title.classList.remove('text-purewhite');
+            }
+            if (badge) {
+              badge.classList.add('border', 'border-purewhite/25', 'text-purewhite/50');
+              badge.classList.remove('bg-tangerine', 'text-purewhite');
+            }
+          }
+        });
+
+        chapterVisual.innerHTML = item.visualHTML;
+        chapterStory.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-tangerine">${item.sector}</span>
+              <h4 class="font-sans font-extrabold text-xl sm:text-2xl text-navy mt-0.5">${item.role}</h4>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-softcanvas border border-navy/15 text-xs font-extrabold text-navy">
+              ${item.handle}
+            </span>
+          </div>
+          <p class="font-serif text-base sm:text-lg text-navy/85 leading-relaxed">
+            ${item.story}
+          </p>
+          <div class="flex flex-wrap gap-2 pt-2">
+            ${item.tags
+              .map(
+                (tag) =>
+                  `<span class="px-3 py-1 rounded-full bg-navy text-purewhite text-[11px] font-bold uppercase tracking-wider">${tag}</span>`
+              )
+              .join('')}
+          </div>
+        `;
+
+        if (animate && typeof gsap !== 'undefined') {
+          gsap.fromTo(
+            [chapterVisual, chapterStory],
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, ease: 'power3.out' }
+          );
+        }
+      }
+
+      chapterBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => renderChapter(idx, true));
+      });
+      renderChapter(0, false);
+
+      // 2. Tools Category Filter
+      const filterBtns = document.querySelectorAll('.filter-pill');
+      const toolCards = document.querySelectorAll('#tools-grid .tool-card');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-filter');
+
+          filterBtns.forEach((b) => {
+            b.classList.remove('bg-navy', 'text-purewhite', 'shadow-sm');
+            b.classList.add('bg-softcanvas', 'text-navy', 'border', 'border-navy/15');
+          });
+          btn.classList.remove('bg-softcanvas', 'text-navy', 'border', 'border-navy/15');
+          btn.classList.add('bg-navy', 'text-purewhite', 'shadow-sm');
+
+          toolCards.forEach((card) => {
+            const matches = cat === 'all' || card.getAttribute('data-cat') === cat;
+            card.style.display = matches ? 'flex' : 'none';
+          });
+        });
+      });
+
+      // 3. 3D Mouse Tilt Physics for Hero & Chapter Cards
+      function attachTilt(el, maxTilt) {
+        if (!el || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          el.style.transform = `rotateX(${(-y * maxTilt).toFixed(2)}deg) rotateY(${(x * maxTilt).toFixed(2)}deg)`;
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      attachTilt(document.getElementById('hero-tilt-board'), 6);
+      attachTilt(document.getElementById('chapter-tilt-card'), 4);
+
+      // 4. Kinetic Split-Curtain Preloader & GSAP Scroll Animations
+      const preloader = document.getElementById('preloader');
+      const loaderCount = document.getElementById('loader-count');
+      const loaderBar = document.getElementById('loader-bar');
+
+      function runHeroEntrance() {
+        if (typeof gsap === 'undefined') return;
+        gsap.from('.hero-headline', {
+          yPercent: 108,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power4.out',
+        });
+        gsap.from('.hero-stagger, .hero-sticker', {
+          opacity: 0,
+          y: 24,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power3.out',
+        });
+      }
+
+      if (preloader && typeof gsap !== 'undefined') {
+        const counterObj = { val: 0 };
+        const tl = gsap.timeline({
+          onComplete: () => {
+            preloader.style.display = 'none';
+            runHeroEntrance();
+          },
+        });
+
+        tl.to(counterObj, {
+          val: 100,
+          duration: 1.05,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const pct = Math.round(counterObj.val);
+            if (loaderCount) loaderCount.textContent = pct < 10 ? `0${pct}` : `${pct}`;
+            if (loaderBar) loaderBar.style.width = `${pct}%`;
+          },
+        })
+          .to('#preloader-hud', {
+            opacity: 0,
+            scale: 0.94,
+            duration: 0.25,
+            ease: 'power2.in',
+          })
+          .to(
+            '#curtain-top',
+            {
+              yPercent: -100,
+              duration: 0.65,
+              ease: 'power4.inOut',
+            },
+            'split'
+          )
+          .to(
+            '#curtain-bottom',
+            {
+              yPercent: 100,
+              duration: 0.65,
+              ease: 'power4.inOut',
+            },
+            'split'
+          );
+      } else if (preloader) {
+        preloader.style.display = 'none';
+      }
+
+      if (typeof gsap !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Scroll-Lit Editorial Highlights in About Me
+        document.querySelectorAll('.highlight-sweep').forEach((span) => {
+          ScrollTrigger.create({
+            trigger: span,
+            start: 'top 84%',
+            onEnter: () => span.classList.add('is-lit'),
+          });
+        });
+
+        // About Paragraphs Reveal
+        gsap.utils.toArray('.about-reveal').forEach((el) => {
+          gsap.from(el, {
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+            },
+            y: 26,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+          });
+        });
+
+        // Qualifications Cards Stagger
+        gsap.from('.qual-card', {
+          scrollTrigger: {
+            trigger: '#qualifications',
+            start: 'top 82%',
+          },
+          y: 30,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.14,
+          ease: 'power3.out',
+        });
+
+        // Oversized Footer Wordmark Parallax Reveal
+        const wordmark = document.getElementById('footer-wordmark');
+        if (wordmark) {
+          gsap.from(wordmark, {
+            scrollTrigger: {
+              trigger: wordmark,
+              start: 'top 95%',
+            },
+            y: 55,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power4.out',
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
